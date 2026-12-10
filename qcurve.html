@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCurve Equalizer: Bass Booster — CodeWillex</title>
+    <style>
+        :root {
+            --bg-color: #0f111a;
+            --surface-color: #1a1d2d;
+            --surface-hover: #22263a;
+            --text-main: #f8f9fa;
+            --text-muted: #9ca3af;
+            --accent-qc: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.2);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.65;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 20px;
+            flex: 1;
+        }
+
+        /* Navigation */
+        .nav-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 32px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+        .nav-back:hover { color: var(--text-main); }
+
+        /* Hero Section */
+        .detail-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        .app-icon {
+            width: 140px;
+            height: 140px;
+            border-radius: 30px;
+            background-color: #2a2d3d;
+            object-fit: cover;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-subtle);
+            flex-shrink: 0;
+        }
+        .detail-info { flex: 1; min-width: 260px; }
+        .detail-info h1 {
+            font-size: 2.3rem;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+        .tagline {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            background: var(--accent-glow);
+            color: var(--accent-qc);
+            letter-spacing: 0.02em;
+        }
+        .button-group {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s, opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+        .btn-primary {
+            background-color: var(--text-main);
+            color: var(--bg-color);
+        }
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Content Sections */
+        .section {
+            background-color: var(--surface-color);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .section h2 {
+            margin-bottom: 18px;
+            font-size: 1.35rem;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 12px;
+        }
+        .section p { color: var(--text-muted); }
+
+        /* Screenshots Gallery */
+        .screenshots {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            scroll-snap-type: x mandatory;
+        }
+        .screenshots::-webkit-scrollbar { height: 8px; }
+        .screenshots::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 8px; }
+        .screenshots::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border-radius: 8px; }
+        .screenshot-item {
+            flex: 0 0 auto;
+            scroll-snap-align: start;
+            cursor: zoom-in;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.03);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .screenshot-item:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-qc);
+        }
+        .screenshot-img {
+            height: 340px;
+            width: auto;
+            display: block;
+            object-fit: contain;
+        }
+        .gallery-hint {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Feature Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 22px;
+        }
+        .feature-card h3 {
+            font-size: 1.08rem;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+        .feature-card p, .feature-card li {
+            font-size: 0.94rem;
+            color: var(--text-muted);
+        }
+        .feature-card ul {
+            list-style: none;
+            margin-top: 8px;
+        }
+        .feature-card li {
+            margin-bottom: 8px;
+            padding-left: 14px;
+            position: relative;
+        }
+        .feature-card li::before {
+            content: "•";
+            color: var(--accent-qc);
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+        .feature-card strong { color: var(--text-main); }
+
+        /* Download Banner */
+        .download-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(7, 9, 15, 0.92);
+            backdrop-filter: blur(6px);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .lightbox.open { display: flex; }
+        .lightbox img {
+            max-width: 92vw;
+            max-height: 88vh;
+            border-radius: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .lightbox-close {
+            position: fixed;
+            top: 20px;
+            right: 24px;
+            background: rgba(255, 255, 255, 0.12);
+            color: var(--text-main);
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lightbox-close:hover { background: rgba(255, 255, 255, 0.22); }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border-subtle);
+            padding: 28px 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .footer-links a:hover { color: var(--text-main); }
+
+        @media (max-width: 600px) {
+            .detail-header { gap: 20px; }
+            .app-icon { width: 104px; height: 104px; border-radius: 24px; }
+            .detail-info h1 { font-size: 1.85rem; }
+            .section { padding: 22px; }
+            .screenshot-img { height: 280px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="nav-back">← Back to Apps</a>
+
+        <div class="detail-header">
+            <img src="qc-icon.png" alt="QCurve Equalizer Icon" class="app-icon">
+            <div class="detail-info">
+                <h1>QCurve Equalizer: Bass Booster</h1>
+                <p class="tagline">Professional equalizer with DSP, bass boost and audio profiles</p>
+                <span class="badge">Music &amp; Audio</span>
+                <div class="button-group">
+                    <a href="https://play.google.com/store/apps/details?id=com.qcurve.audio" target="_blank" rel="noopener" class="btn btn-primary">Get it on Google Play</a>
+                    <a href="mailto:codewillex@gmail.com?subject=QCurve%20Equalizer%20Support" class="btn btn-secondary">Contact Support</a>
+                </div>
+            </div>
+        </div>
+
+        <section class="section">
+            <h2>Screenshots</h2>
+            <div class="screenshots">
+                <div class="screenshot-item"><img src="Screenshot_2026-12-10-08-06-51-55_0304341363d557f2e8a2ecd3ffe4cf1e.jpg" alt="QCurve Equalizer Screenshot 1" class="screenshot-img"></div>
+                <div class="screenshot-item"><img src="Screenshot_2026-12-10-08-07-01-77_0304341363d557f2e8a2ecd3ffe4cf1e.jpg" alt="QCurve Equalizer Screenshot 2" class="screenshot-img"></div>
+                <div class="screenshot-item"><img src="Screenshot_2026-12-10-08-07-09-96_0304341363d557f2e8a2ecd3ffe4cf1e.jpg" alt="QCurve Equalizer Screenshot 3" class="screenshot-img"></div>
+                <div class="screenshot-item"><img src="Screenshot_2026-12-10-08-07-15-37_0304341363d557f2e8a2ecd3ffe4cf1e.jpg" alt="QCurve Equalizer Screenshot 4" class="screenshot-img"></div>
+                <div class="screenshot-item"><img src="Screenshot_2026-12-10-08-07-22-06_0304341363d557f2e8a2ecd3ffe4cf1e.jpg" alt="QCurve Equalizer Screenshot 5" class="screenshot-img"></div>
+                <div class="screenshot-item"><img src="Screenshot_2026-12-10-08-07-35-36_0304341363d557f2e8a2ecd3ffe4cf1e.jpg" alt="QCurve Equalizer Screenshot 6" class="screenshot-img"></div>
+                <div class="screenshot-item"><img src="Screenshot_2026-12-10-08-08-38-99_0304341363d557f2e8a2ecd3ffe4cf1e.jpg" alt="QCurve Equalizer Screenshot 7" class="screenshot-img"></div>
+                <div class="screenshot-item"><img src="Screenshot_2026-12-10-08-08-56-76_0304341363d557f2e8a2ecd3ffe4cf1e.jpg" alt="QCurve Equalizer Screenshot 8" class="screenshot-img"></div>
+            </div>
+            <p class="gallery-hint">Click any screenshot to enlarge.</p>
+        </section>
+
+        <section class="section">
+            <h2>Overview</h2>
+            <p style="margin-bottom: 14px;">QCurve is a 10-band equalizer, bass booster, and audio enhancer that transforms your music experience with advanced DSP processing, real-time audio effects, and professional sound customization tools. Whether you're listening through headphones, earbuds, Bluetooth speakers, car audio systems, or home speakers, QCurve gives you precise control over your sound with powerful EQ tuning, bass enhancement, room correction, and audio optimization features.</p>
+            <p>Enhance music clarity, improve bass response, customize audio frequencies, and create the perfect listening experience for any device. QCurve combines professional-grade audio tuning tools with an easy-to-use interface, making it ideal for music lovers, audiophiles, headphone users, and anyone looking for a powerful equalizer and bass booster app.</p>
+        </section>
+
+        <section class="section">
+            <h2>Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>📊 Real-Time Visualizer</h3>
+                    <p>Watch your music come alive with a hardware-accelerated, 60fps spectrum analyzer.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🎛️ 10-Band Equalizer &amp; Frequency Adjustability</h3>
+                    <p>Take precise control over your sound signature with a highly responsive, customizable graphic EQ and fine-tune exact target frequencies to pinpoint and correct specific acoustic flaws.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🔊 Bass Enhancement Suite</h3>
+                    <ul>
+                        <li><strong>Bass Boost:</strong> Add clean, distortion-free low-end punch directly to your audio output.</li>
+                        <li><strong>Harmonic Bass Enhancement:</strong> Generate psychoacoustic harmonics to make deep sub-bass frequencies richly audible, even on smaller speaker drivers.</li>
+                        <li><strong>Dynamic Bass:</strong> Intelligently scale low frequencies in real-time to maintain a full, weighty sound regardless of your device's current volume level.</li>
+                        <li><strong>Bass Tester (Tone Generator):</strong> Frequency tone sweeping and low-end testing tools.</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🎧 AutoEQ &amp; Headphone Intelligence</h3>
+                    <ul>
+                        <li><strong>Massive Headphone Database (6,000+ Models):</strong> Built-in AutoEQ database of 6,000+ headphone models plus Custom AutoEQ text import support.</li>
+                        <li><strong>Scientific Target Overlays:</strong> Harman 2018/2019, IEF Neutral, Diffuse Field, and more.</li>
+                        <li><strong>Headphone Profile Auto-Switch &amp; Favorites:</strong> Seamlessly detect connected Bluetooth headsets automatically and pin your most-used headphone models (❤️ Favorite Headphones).</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>🎚️ Pro Audio Mastering &amp; Room Correction</h3>
+                    <ul>
+                        <li><strong>Room Correction:</strong> Calibrate your output to mathematically compensate for the acoustic imperfections of your listening environment or speaker enclosures.</li>
+                        <li><strong>Pro Audio Mastering &amp; Auto Safe Gain:</strong> Studio-grade dynamics processing and auto-gain algorithms (🛡️ Auto Safe Gain) for smooth, clipping-free volume normalization.</li>
+                        <li><strong>5 Pro Audio Macros &amp; A/B Compare:</strong> Instant sound comparisons (🔄 A/B Compare) and one-tap mastering macros.</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <h3>⏱️ Smart Profiles, Scenes &amp; Controls</h3>
+                    <ul>
+                        <li><strong>Smart Audio Profiles &amp; Audio Scenes:</strong> Automate DSP presets by time of day (Time-Scheduled Auto Profiles) or switch contexts with a single tap.</li>
+                        <li><strong>Listening Comfort Mode &amp; Sleep Timer:</strong> Gradual audio fade-out (🎧 Sleep Timer) and ear-friendly comfort tuning (🌐 Listening Comfort Mode).</li>
+                        <li><strong>QR Preset Card &amp; Preset Tags:</strong> Share custom tunings or load community presets via QR scan (QR Preset Card) and organize with #️ Preset Tags.</li>
+                        <li><strong>Theme Customization, Widget &amp; Notification Panel:</strong> Dynamic colors with deep dark mode, Home Screen Widget (📱), and Notification Control Panel (🔔).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Perfect For</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <ul>
+                        <li><strong>Music Equalization</strong></li>
+                        <li><strong>Bass Enhancement</strong></li>
+                        <li><strong>Headphone Audio Tuning</strong></li>
+                        <li><strong>Bluetooth Speaker Optimization</strong></li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <ul>
+                        <li><strong>Sound Customization</strong></li>
+                        <li><strong>Audio Processing and DSP Control</strong></li>
+                        <li><strong>Real-Time Spectrum Visualization</strong></li>
+                        <li><strong>Professional Audio Adjustment</strong></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="download">
+            <div class="download-box">
+                <div>
+                    <h2 style="border: none; padding-bottom: 0; margin-bottom: 6px;">Available on Google Play</h2>
+                    <p>Take full control of your sound — richer bass, clearer vocals, and balanced frequencies across any device.</p>
+                </div>
+                <a href="https://play.google.com/store/apps/details?id=com.qcurve.audio" target="_blank" rel="noopener" class="btn btn-primary">Get it on Google Play</a>
+            </div>
+        </section>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+        <img id="lightbox-img" src="" alt="Screenshot preview">
+    </div>
+
+    <footer>
+        <div class="footer-links">
+            <a href="qcurve-privacy.html">Privacy Policy</a>
+            <a href="qcurve-terms.html">Terms of Service</a>
+            <a href="mailto:codewillex@gmail.com?subject=QCurve%20Equalizer%20Support">Support</a>
+            <a href="index.html">CodeWillex</a>
+        </div>
+        <p>&copy; 2026 CodeWillex. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const closeBtn = document.getElementById('lightbox-close');
+
+        document.querySelectorAll('.screenshot-img').forEach(img => {
+            img.addEventListener('click', () => {
+                lightboxImg.src = img.src;
+                lightbox.classList.add('open');
+            });
+        });
+
+        function closeLightbox() {
+            lightbox.classList.remove('open');
+            lightboxImg.src = '';
+        }
+
+        closeBtn.addEventListener('click', closeLightbox);
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeLightbox();
+        });
+    </script>
+</body>
+</html>
